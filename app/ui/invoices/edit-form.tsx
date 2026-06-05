@@ -9,6 +9,8 @@ import {
 } from '@heroicons/react/24/outline';
 import Link from 'next/link';
 import { Button } from '@/app/ui/button';
+import { updateInvoice } from '@/app/lib/actions';
+import { useActionState } from 'react'; // <-- Importamos el hook de React
 
 export default function EditInvoiceForm({
   invoice,
@@ -17,8 +19,17 @@ export default function EditInvoiceForm({
   invoice: InvoiceForm;
   customers: CustomerField[];
 }) {
+  const initialState = { message: '', errors: {} };
+
+  // 1. Vinculamos primero el ID a la Server Action original
+  const updateInvoiceWithId = updateInvoice.bind(null, invoice.id);
+
+  // 2. Pasamos la acción vinculada dentro de useActionState
+  const [state, formAction] = useActionState(updateInvoiceWithId, initialState);
+
   return (
-    <form>
+    // 3. Conectamos el formAction purificado por el hook y corregimos las minúsculas
+    <form action={formAction}>
       <div className="rounded-md bg-gray-50 p-4 md:p-6">
         {/* Customer Name */}
         <div className="mb-4">
